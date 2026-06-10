@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ms" class="h-full bg-slate-50 dark:bg-slate-900 transition-colors duration-200">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusHub - Dashboard Pengurusan Moden</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter (Sangat sesuai untuk UI/UX Moden) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js CDN (Sangat ringan & interaktif) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Lucide Icons (Ikon vektor moden & minimalis) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- html2pdf.js CDN (Sangat berkuasa untuk eksport HTML ke PDF di bahagian client-side) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Penyesuaian Scrollbar agar kelihatan lebih kemas */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 dark:text-slate-100 antialiased overflow-hidden">
+
+    <!-- Wrapper Utama Dashboard -->
+    <div class="flex h-full overflow-hidden">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex flex-col w-64 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 transition-all duration-300 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0">
+            
+            <!-- Logo & Nama Aplikasi -->
+            <div class="flex items-center justify-between h-16 px-6 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-primary-500 text-white rounded-xl shadow-md shadow-primary-500/20">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-lg font-bold tracking-tight bg-gradient-to-r from-primary-600 to-indigo-600 dark:from-primary-500 dark:to-indigo-400 bg-clip-text text-transparent">NexusHub</span>
+                </div>
+                <!-- Butang Tutup Sidebar (Paparan Mobile) -->
+                <button onclick="toggleSidebar()" class="p-1.5 text-slate-500 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Utama</p>
+                
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl text-primary-600 bg-primary-50 dark:text-primary-400 dark:bg-primary-950/30 transition-all">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Ringkasan Am</span>
+                </a>
+                
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span>Analisis Jualan</span>
+                </a>
+
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Pengurusan Ahli</span>
+                </a>
+
+                <p class="pt-4 px-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Pentadbiran</p>
+
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all">
+                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                    <span>Transaksi</span>
+                </a>
+
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all">
+                    <i data-lucide="sliders" class="w-5 h-5"></i>
+                    <span>Konfigurasi</span>
+                </a>
+
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>Tetapan Sistem</span>
+                </a>
+            </nav>
+
+            <!-- Profil Ringkas (Bawah Sidebar) -->
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+                <div class="flex items-center gap-3">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&h=100&q=80" alt="Avatar Pengguna" class="w-10 h-10 rounded-full object-cover ring-2 ring-primary-500/20">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold truncate">Nurul Ain</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Pengurus Projek</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay untuk Paparan Mobile -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm lg:hidden"></div>
+
+        <!-- ================= CONTAINER UTAMA ================= -->
+        <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
+            
+            <!-- ================= TOP NAVBAR ================= -->
+            <header class="flex items-center justify-between h-16 px-6 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 z-30">
+                
+                <!-- Bahagian Kiri Navbar -->
+                <div class="flex items-center gap-4">
+                    <!-- Butang Toggle Sidebar (Mobile sahaja) -->
+                    <button onclick="toggleSidebar()" class="p-2 text-slate-600 dark:text-slate-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 lg:hidden">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <!-- Tajuk Halaman / Tarikh Semasa -->
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white hidden sm:block">Ringkasan Eksekutif</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block" id="current-date">Sila tunggu...</p>
+                    </div>
+                </div>
+
+                <!-- Bahagian Kanan Navbar (Aksi) -->
+                <div class="flex items-center gap-3">
+                    
+                    <!-- Pengganti Tema (Light/Dark Mode) -->
+                    <button onclick="toggleDarkMode()" class="p-2 text-slate-600 dark:text-slate-400 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors" title="Tukar Tema">
+                        <i id="theme-icon-light" data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                        <i id="theme-icon-dark" data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                    </button>
+
+                    <!-- Notifikasi Dropdown -->
+                    <div class="relative">
+                        <button onclick="toggleNotification()" class="relative p-2 text-slate-600 dark:text-slate-400 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full animate-ping"></span>
+                            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full"></span>
+                        </button>
+                        
+                        <!-- Panel Notifikasi Box -->
+                        <div id="notification-box" class="absolute right-0 mt-2 w-80 hidden bg-white dark:bg-slate-950 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 py-2 z-50">
+                            <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-900 flex justify-between items-center">
+                                <span class="font-semibold text-sm">Notifikasi Terkini</span>
+                                <span class="text-xs text-primary-500 cursor-pointer">Tanda semua dibaca</span>
+                            </div>
+                            <div class="max-h-64 overflow-y-auto">
+                                <div class="px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-900/50 border-b border-slate-100 dark:border-slate-900/50 cursor-pointer">
+                                    <p class="text-xs font-semibold">Jualan Baru Diterima</p>
+                                    <p class="text-xs text-slate-500">RM 1,250.00 berjaya diproses daripada Ahmad.</p>
+                                    <span class="text-[10px] text-slate-400 mt-1 block">5 minit yang lalu</span>
+                                </div>
+                                <div class="px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-900/50 border-b border-slate-100 dark:border-slate-900/50 cursor-pointer">
+                                    <p class="text-xs font-semibold text-amber-500">Kemas Kini Sistem</p>
+                                    <p class="text-xs text-slate-500">Sistem akan diselenggara pada jam 12:00 AM.</p>
+                                    <span class="text-[10px] text-slate-400 mt-1 block">1 jam yang lalu</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Garis Pemisah -->
+                    <div class="h-6 w-[1px] bg-slate-200 dark:bg-slate-800"></div>
+
+                    <!-- Informasi Profil Ringkas -->
+                    <div class="flex items-center gap-3 pl-1">
+                        <div class="text-right hidden md:block">
+                            <p class="text-sm font-semibold">Nurul Ain</p>
+                            <p class="text-[11px] text-emerald-500 font-medium">Sesi Aktif</p>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&h=100&q=80" alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-primary-500/10">
+                    </div>
+
+                </div>
+            </header>
+
+            <!-- ================= MAIN CONTENT AREA ================= -->
+            <!-- Diberikan ID "main-content" untuk dipetakan ke fail PDF -->
+            <main id="main-content" class="flex-1 overflow-y-auto p-6 space-y-6">
+
+                <!-- Sambutan Selamat Datang Ringkas -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Selamat Datang Kembali, Ain! 👋</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Berikut adalah prestasi perniagaan dan metrik platform anda untuk hari ini.</p>
+                    </div>
+                    <!-- Butang Simpan PDF dengan Atribut Abaikan (data-html2canvas-ignore) -->
+                    <button id="pdf-btn" onclick="downloadPDF()" data-html2canvas-ignore class="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white text-sm font-medium rounded-xl shadow-md shadow-primary-500/10 transition-all">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span id="pdf-btn-text">Simpan sebagai PDF</span>
+                    </button>
+                </div>
+
+                <!-- ================= LANGKAH 2: KPI METRIC CARDS ================= -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <!-- Kad KPI 1: Jumlah Jualan -->
+                    <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div class="space-y-2">
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Jumlah Jualan (Bulan Ini)</p>
+                                <p class="text-2xl font-bold">RM 142,384.50</p>
+                            </div>
+                            <div class="p-2.5 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400 rounded-xl">
+                                <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-4 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                            <span>+12.4%</span>
+                            <span class="text-slate-400 dark:text-slate-500 font-normal">berbanding bulan lepas</span>
+                        </div>
+                    </div>
+
+                    <!-- Kad KPI 2: Pengguna Aktif -->
+                    <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div class="space-y-2">
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pengguna Aktif</p>
+                                <p class="text-2xl font-bold">12,842</p>
+                            </div>
+                            <div class="p-2.5 bg-primary-50 text-primary-600 dark:bg-primary-950/30 dark:text-primary-400 rounded-xl">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-4 text-xs font-medium text-primary-600 dark:text-primary-400">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                            <span>+8.2%</span>
+                            <span class="text-slate-400 dark:text-slate-500 font-normal">pengguna baharu minggu ini</span>
+                        </div>
+                    </div>
+
+                    <!-- Kad KPI 3: Kadar Tukaran -->
+                    <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div class="space-y-2">
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kadar Tukaran (Conversion Rate)</p>
+                                <p class="text-2xl font-bold">3.42%</p>
+                            </div>
+                            <div class="p-2.5 bg-indigo-50 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400 rounded-xl">
+                                <i data-lucide="percent" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-4 text-xs font-medium text-rose-500">
+                            <i data-lucide="trending-down" class="w-4 h-4"></i>
+                            <span>-0.5%</span>
+                            <span class="text-slate-400 dark:text-slate-500 font-normal">daripada sasaran asal</span>
+                        </div>
+                    </div>
+
+                    <!-- Kad KPI 4: Kadar Kepuasan Pelanggan -->
+                    <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div class="space-y-2">
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kadar Tindak Balas Tiket</p>
+                                <p class="text-2xl font-bold">14 Minit</p>
+                            </div>
+                            <div class="p-2.5 bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400 rounded-xl">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-4 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                            <span>-4 Minit lebih pantas</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ================= SEKSYEN VISUALISASI CARTA & INSIGHTS ================= -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Carta Trend Prestasi (Langkah 2 - Chart Placeholder) -->
+                    <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm lg:col-span-2">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                            <div>
+                                <h3 class="text-base font-semibold">Prestasi Jualan & Pertumbuhan</h3>
+                                <p class="text-xs text-slate-500">Statistik jualan kasar bulanan bagi tahun semasa.</p>
+                            </div>
+                            <!-- Pilihan Jangka Masa -->
+                            <div class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl" data-html2canvas-ignore>
+                                <button class="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 shadow-sm">6 Bulan</button>
+                                <button class="px-3 py-1.5 text-xs font-medium text-slate-500 rounded-lg hover:text-slate-950 dark:hover:text-slate-300">1 Tahun</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Bekas Carta Utama -->
+                        <div class="h-80 w-full">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Kad Pengagihan Sumber / Pelawat -->
+                    <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="mb-6">
+                            <h3 class="text-base font-semibold">Saluran Trafik Pelawat</h3>
+                            <p class="text-xs text-slate-500">Dari mana pengguna menemui perniagaan anda.</p>
+                        </div>
+
+                        <!-- Bekas Carta Donut -->
+                        <div class="h-64 flex justify-center items-center">
+                            <canvas id="trafficChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ================= LANGKAH 2: JADUAL TRANSAKSI TERKINI ================= -->
+                <div class="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    
+                    <!-- Tajuk & Bahagian Carian Jadual -->
+                    <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-base font-semibold">Senarai Transaksi Terkini</h3>
+                            <p class="text-xs text-slate-500">Status transaksi belian dan kemasukan dana semasa.</p>
+                        </div>
+                        
+                        <!-- Penapis & Carian -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto" data-html2canvas-ignore>
+                            <!-- Search Bar -->
+                            <div class="relative flex-1 sm:flex-none">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                                    <i data-lucide="search" class="w-4 h-4"></i>
+                                </span>
+                                <input type="text" id="table-search" placeholder="Cari transaksi..." class="w-full sm:w-64 pl-9 pr-4 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all">
+                            </div>
+
+                            <!-- Butang Filter Modal -->
+                            <button class="inline-flex items-center justify-center gap-2 px-4 py-2 border border-slate-200 dark:border-slate-800 text-sm font-medium rounded-xl hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all">
+                                <i data-lucide="filter" class="w-4 h-4"></i>
+                                Penapis
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Jadual Kontena Responsif -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+                                <tr>
+                                    <th class="px-6 py-4 font-semibold">ID Transaksi</th>
+                                    <th class="px-6 py-4 font-semibold">Pelanggan</th>
+                                    <th class="px-6 py-4 font-semibold">Tarikh Belian</th>
+                                    <th class="px-6 py-4 font-semibold">Amaun</th>
+                                    <th class="px-6 py-4 font-semibold">Status</th>
+                                    <th class="px-6 py-4 font-semibold text-right" data-html2canvas-ignore>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-900" id="transactions-table-body">
+                                <!-- Baris Transaksi 1 -->
+                                <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">#TRX-82390</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-full bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold text-xs">
+                                                HA
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-xs sm:text-sm">Hazim Azman</p>
+                                                <p class="text-[11px] text-slate-400">hazim@email.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-500">10 Jun 2026</td>
+                                    <td class="px-6 py-4 font-semibold">RM 340.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            Berjaya
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right" data-html2canvas-ignore>
+                                        <button class="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" title="Lihat Perincian">
+                                            <i data-lucide="eye" class="w-4 h-4"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Baris Transaksi 2 -->
+                                <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">#TRX-82389</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center font-bold text-xs">
+                                                LS
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-xs sm:text-sm">Lim Shiau</p>
+                                                <p class="text-[11px] text-slate-400">lim.shiau@email.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-500">09 Jun 2026</td>
+                                    <td class="px-6 py-4 font-semibold">RM 1,200.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            Berjaya
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right" data-html2canvas-ignore>
+                                        <button class="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" title="Lihat Perincian">
+                                            <i data-lucide="eye" class="w-4 h-4"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Baris Transaksi 3 -->
+                                <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">#TRX-82388</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold text-xs">
+                                                SK
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-xs sm:text-sm">Sarah Kamelia</p>
+                                                <p class="text-[11px] text-slate-400">sarah.k@email.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-500">08 Jun 2026</td>
+                                    <td class="px-6 py-4 font-semibold">RM 450.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                            Tergantung
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right" data-html2canvas-ignore>
+                                        <button class="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" title="Lihat Perincian">
+                                            <i data-lucide="eye" class="w-4 h-4"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Baris Transaksi 4 -->
+                                <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">#TRX-82387</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-full bg-slate-500/10 text-slate-500 flex items-center justify-center font-bold text-xs">
+                                                RA
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-xs sm:text-sm">Ravi Ananthan</p>
+                                                <p class="text-[11px] text-slate-400">ravi@email.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-500">08 Jun 2026</td>
+                                    <td class="px-6 py-4 font-semibold">RM 95.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                            Gagal
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right" data-html2canvas-ignore>
+                                        <button class="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" title="Lihat Perincian">
+                                            <i data-lucide="eye" class="w-4 h-4"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination Jadual (Bawah) -->
+                    <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs" data-html2canvas-ignore>
+                        <span class="text-slate-500">Memaparkan 4 daripada 4 transaksi</span>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-400 cursor-not-allowed">Sebelumnya</button>
+                            <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">Seterusnya</button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= SISTEM INTERAKSI JAVASCRIPT ================= -->
+    <script>
+        // Memulakan Ikon Lucide selepas DOM dimuatkan
+        lucide.createIcons();
+
+        // 1. Logik Tarikh Dinamik Pada Navbar
+        const tarikhSemasa = new Date();
+        const pilihanFormat = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = tarikhSemasa.toLocaleDateString('ms-MY', pilihanFormat);
+
+        // 2. Logik Buka/Tutup Sidebar di Peranti Mudah Alih
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        // 3. Logik Mod Gelap (Dark Mode)
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.contains('dark');
+            if (isDark) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Semak tetapan tema awal daripada localStorage
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        // 4. Logik Notifikasi Dropdown
+        function toggleNotification() {
+            const box = document.getElementById('notification-box');
+            box.classList.toggle('hidden');
+        }
+
+        // Tutup notifikasi jika pengguna klik di luar
+        window.addEventListener('click', function(e) {
+            const box = document.getElementById('notification-box');
+            if (!box) return;
+            const bellBtn = box.previousElementSibling;
+            if (bellBtn && !box.contains(e.target) && !bellBtn.contains(e.target)) {
+                box.classList.add('hidden');
+            }
+        });
+
+        // 5. Carian Dalam Jadual (Fungsi Interaktif Tambahan)
+        document.getElementById('table-search').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#transactions-table-body tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // 6. Logik Eksport PDF secara Dinamik
+        async function downloadPDF() {
+            const btn = document.getElementById('pdf-btn');
+            const btnText = document.getElementById('pdf-btn-text');
+            const originalHTML = btn.innerHTML;
+
+            // Tukar ke butang 'Loading state'
+            btn.disabled = true;
+            btn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Menjana PDF...</span>
+            `;
+
+            const element = document.getElementById('main-content');
+
+            // Konfigurasi Kualiti & Susun Atur PDF
+            const opt = {
+                margin:       [10, 10, 10, 10], // Margins (top, left, bottom, right) dalam mm
+                filename:     'Laporan_Eksekutif_NexusHub.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2, // Meningkatkan resolusi imej carta & teks (Retina quality)
+                    useCORS: true,
+                    logging: false,
+                    letterRendering: true
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            try {
+                // Menjana PDF daripada element kontena utama
+                await html2pdf().set(opt).from(element).save();
+            } catch (error) {
+                console.error("Gagal menjana PDF:", error);
+            } finally {
+                // Pulihkan semula butang ke keadaan sedia kala
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                // Init semula ikon Lucide dalam butang kerana HTML telah diganti
+                lucide.createIcons();
+            }
+        }
+
+        // ================= PENYEDIAAN CARTA (CHART.JS) =================
+
+        // Warna tema dinamik berasaskan CSS standard atau mod gelap
+        const isDarkMode = document.documentElement.classList.contains('dark');
+        const textGridColor = isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)';
+        const textLabelColor = isDarkMode ? '#94a3b8' : '#64748b';
+
+        // A. Carta Utama: Carta Garisan (Line Chart) Prestasi Jualan
+        const ctxSales = document.getElementById('salesChart').getContext('2d');
+        const salesChart = new Chart(ctxSales, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun'],
+                datasets: [
+                    {
+                        label: 'Jualan Tahun Ini (RM)',
+                        data: [25000, 39000, 32000, 54000, 48000, 62000],
+                        borderColor: '#0ea5e9',
+                        borderWidth: 3,
+                        backgroundColor: 'rgba(14, 165, 233, 0.08)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#0ea5e9',
+                        pointHoverRadius: 7
+                    },
+                    {
+                        label: 'Jualan Tahun Lepas (RM)',
+                        data: [18000, 29000, 24000, 41000, 35000, 49000],
+                        borderColor: '#94a3b8',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        backgroundColor: 'transparent',
+                        tension: 0.4,
+                        pointBackgroundColor: '#94a3b8'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: { family: 'Inter', size: 12 },
+                            color: textLabelColor
+                        }
+                    },
+                    tooltip: {
+                        padding: 12,
+                        backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                        titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                        bodyFont: { family: 'Inter', size: 12 },
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: textLabelColor, font: { family: 'Inter' } }
+                    },
+                    y: {
+                        grid: { color: textGridColor },
+                        ticks: { color: textLabelColor, font: { family: 'Inter' } }
+                    }
+                }
+            }
+        });
+
+        // B. Carta Kedua: Carta Donut (Donut Chart) Trafik Pengguna
+        const ctxTraffic = document.getElementById('trafficChart').getContext('2d');
+        const trafficChart = new Chart(ctxTraffic, {
+            type: 'doughnut',
+            data: {
+                labels: ['Carian Google', 'Media Sosial', 'Rujukan Terus', 'Kempen E-mel'],
+                datasets: [{
+                    data: [45, 25, 18, 12],
+                    backgroundColor: [
+                        '#0ea5e9', // Primary Blue
+                        '#6366f1', // Indigo
+                        '#10b981', // Emerald
+                        '#f59e0b'  // Amber
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 15,
+                            font: { family: 'Inter', size: 12 },
+                            color: textLabelColor
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.label}: ${context.raw}%`;
+                            }
+                        }
+                    }
+                },
+                cutout: '75%'
+            }
+        });
+    </script>
+</body>
+</html>
